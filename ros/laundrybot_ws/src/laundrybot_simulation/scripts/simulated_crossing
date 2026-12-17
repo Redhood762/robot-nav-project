@@ -1,0 +1,67 @@
+#!/usr/bin/env python3
+import math
+
+import rclpy
+from geometry_msgs.msg import Twist
+from laundrybot_localization.crossing import SimulatedCrossing
+from nav_msgs.msg import Odometry
+from rclpy.node import Node
+from visualization_msgs.msg import Marker
+
+
+class CrossingNode(Node):
+    def __init__(self):
+        super().__init__("simulated_crossing")
+        self.enabled = self.declare_parameter("enabled", True).value
+        self.crossing = SimulatedCrossing()
+        self.blocked = False
+        self.commands = self.create_publisher(Twist, "/cmd_vel", 10)
+        self.markers = self.create_publisher(Marker, "/laundrybot/crossing", 10)
+        self.create_subscription(Odometry, "/odom", self.on_pose, 10)
+        self.create_subscription(Twist, "/laundrybot/planned_cmd_vel", self.on_command, 10)
+
+    def on_command(self, msg):
+        self.commands.publish(Twist() if self.blocked else msg)
+
+    def on_pose(self, msg):
+        if not self.enabled:
+            return
+        pose = msg.pose.pose
+        now = self.get_clock().now()
+        blocked = self.crossing.blocked(pose.position.x, pose.position.y, now.nanoseconds / 1e9)
+        if blocked or self.blocked:
+            marker = Marker()
+            marker.header = msg.header
+            marker.ns = "simulated_obstacle"
+            marker.type = Marker.CYLINDER
+            marker.action = Marker.ADD if blocked else Marker.DELETE
+            yaw = 2 * math.atan2(pose.orientation.z, pose.orientation.w)
+            marker.pose.position.x = pose.position.x + 0.5 * math.cos(yaw)
+            marker.pose.position.y = pose.position.y + 0.5 * math.sin(yaw)
+            marker.pose.position.z = 0.45
+            marker.pose.orientation.w = 1.0
+            marker.scale.x = marker.scale.y = 0.25
+            marker.scale.z = 0.90
+            marker.color.r, marker.color.g, marker.color.a = 0.95, 0.30, 1.0
+            self.markers.publish(marker)
+        if blocked != self.blocked:
+            if blocked:
+                self.commands.publish(Twist())
+            self.get_logger().info("Simulated crossing: paused" if blocked else "Crossing clear: resumed")
+        self.blocked = blocked
+
+
+def main():
+    rclpy.init()
+    node = CrossingNode()
+    try:
+        rclpy.spin(node)
+    except KeyboardInterrupt:
+        pass
+    finally:
+        node.destroy_node()
+        rclpy.try_shutdown()
+
+
+if __name__ == "__main__":
+    main()

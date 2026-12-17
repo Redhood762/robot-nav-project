@@ -1,0 +1,6 @@
+cmake_minimum_required(VERSION 3.8)
+project(laundrybot_simulation)
+find_package(ament_cmake REQUIRED)
+install(DIRECTORY launch config model DESTINATION share/${PROJECT_NAME})
+install(PROGRAMS scripts/simulated_crossing DESTINATION lib/${PROJECT_NAME})
+ament_package()

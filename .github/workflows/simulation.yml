@@ -1,0 +1,39 @@
+name: Simulation
+on: [push, pull_request]
+permissions:
+  contents: read
+
+jobs:
+  virtual-route:
+    runs-on: ubuntu-24.04
+    container: ros:jazzy-ros-base
+    timeout-minutes: 20
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - uses: actions/checkout@v4
+      - name: Install simulation dependencies
+        run: |
+          apt-get update
+          apt-get install -y build-essential python3-colcon-common-extensions python3-rosdep xvfb xauth libgl1-mesa-dri
+          test -f /etc/ros/rosdep/sources.list.d/20-default.list || rosdep init
+          rosdep update --rosdistro jazzy
+          rosdep install --from-paths ros/laundrybot_ws/src --ignore-src --rosdistro jazzy -y
+      - name: Check the portable controller
+        run: python3 tests/check_route.py
+      - name: Build the workspace
+        working-directory: ros/laundrybot_ws
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          colcon build --symlink-install --packages-up-to laundrybot_simulation --cmake-args -DBUILD_TESTING=OFF
+      - name: Run the ROS simulation with a virtual display
+        run: |
+          source /opt/ros/jazzy/setup.bash
+          source ros/laundrybot_ws/install/setup.bash
+          export LIBGL_ALWAYS_SOFTWARE=1
+          xvfb-run -a ros2 launch laundrybot_simulation simulation.launch.py > /tmp/laundrybot-launch.log 2>&1 &
+          launch_pid=$!
+          trap 'kill "$launch_pid" 2>/dev/null || true; cat /tmp/laundrybot-launch.log' EXIT
+          python3 tests/check_ros.py
+          ros2 node list | grep -Fx /rviz2

@@ -1,0 +1,22 @@
+<?xml version="1.0"?>
+<robot name="laundrybot">
+  <material name="frame"><color rgba="0.15 0.42 0.53 1"/></material>
+  <material name="basket"><color rgba="0.96 0.78 0.42 1"/></material>
+  <material name="rubber"><color rgba="0.15 0.16 0.18 1"/></material>
+  <link name="base_link">
+    <visual><origin xyz="0 0 0.10"/><geometry><box size="0.40 0.28 0.065"/></geometry><material name="frame"/></visual>
+    <visual><origin xyz="-0.02 0 0.185"/><geometry><box size="0.27 0.23 0.11"/></geometry><material name="basket"/></visual>
+  </link>
+  <link name="left_wheel">
+    <visual><origin rpy="1.5708 0 0"/><geometry><cylinder radius="0.0525" length="0.025"/></geometry><material name="rubber"/></visual>
+  </link>
+  <joint name="left_axle" type="fixed"><parent link="base_link"/><child link="left_wheel"/><origin xyz="0 0.155 0.0525"/></joint>
+  <link name="right_wheel">
+    <visual><origin rpy="1.5708 0 0"/><geometry><cylinder radius="0.0525" length="0.025"/></geometry><material name="rubber"/></visual>
+  </link>
+  <joint name="right_axle" type="fixed"><parent link="base_link"/><child link="right_wheel"/><origin xyz="0 -0.155 0.0525"/></joint>
+  <link name="caster">
+    <visual><geometry><sphere radius="0.024"/></geometry><material name="rubber"/></visual>
+  </link>
+  <joint name="caster_mount" type="fixed"><parent link="base_link"/><child link="caster"/><origin xyz="-0.16 0 0.024"/></joint>
+</robot>

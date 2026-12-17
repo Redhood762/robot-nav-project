@@ -1,0 +1,393 @@
+<!DOCTYPE html>
+<html lang="en">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>LaundryBot Dashboard</title>
+    <link rel="stylesheet" href="{{ url_for('static', filename='css/style.css') }}">
+</head>
+
+<body>
+
+    <div class="app">
+
+        <aside class="sidebar">
+
+            <div class="logo">
+                <h2>LaundryBot</h2>
+            </div>
+
+            <nav>
+
+                <button class="nav-btn active" data-page="homePage">
+                    🏠 Home
+                </button>
+
+                <button class="nav-btn" data-page="statusPage">
+                    📊 Status
+                </button>
+
+                <button class="nav-btn" data-page="livePage">
+                    📹 Live
+                </button>
+
+                <button class="nav-btn" data-page="routePage">
+                    🗺 Route
+                </button>
+
+                <button class="nav-btn" data-page="missionPage">
+                    📦 Mission
+                </button>
+                <button class="nav-btn" data-page="eventPage">
+                    📋 Event Log
+                </button>
+
+            </nav>
+
+            <button class="settings">
+                ⚙ Settings
+            </button>
+
+        </aside>
+
+        <main class="main">
+
+            <header class="topbar">
+
+                <div>
+
+                    <h1>LaundryBot Dashboard</h1>
+
+                    <div class="robot-status">
+
+                        <span class="status-dot"></span>
+
+                        <span id="robotConnection">
+                            Robot Offline
+                        </span>
+
+                    </div>
+
+                </div>
+
+                <div class="top-right">
+
+                    <div class="battery-info">
+
+                        🔋 Battery:
+                        <span id="battery">
+                            —
+                        </span>
+
+                    </div>
+
+                    <div id="missionTitle">
+
+                        Current Mission
+
+                    </div>
+
+                </div>
+
+            </header>
+
+            <section id="homePage" class="page active-page">
+                <article class="replay" aria-label="Simulation replay">
+                    <h2>Simulation replay</h2>
+                    <p>Planned route in amber · Driven path in teal · Scripted obstacle in red</p>
+                    <canvas id="replayPlot" width="840" height="360" aria-label="Planned and driven paths"></canvas>
+                    <div class="replay-controls">
+                        <button type="button" id="replayPlay" disabled>Play</button>
+                        <input type="range" id="replaySeek" min="0" max="1" step="0.05" value="0"
+                               aria-label="Simulation time" disabled>
+                        <output id="replayTime">0.0 s</output>
+                    </div>
+                    <p id="replayState" aria-live="polite">Loading run…</p>
+                </article>
+
+                <div class="card-grid">
+
+                    <div class="card">
+
+                        <h2>Battery</h2>
+
+                        <h1 id="batteryHome">
+                            —
+                        </h1>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h2>Current Mission</h2>
+
+                        <p id="missionHome">
+
+                            No Active Mission
+
+                        </p>
+
+                    </div>
+
+                    <div class="card">
+
+                        <h2>Robot Status</h2>
+
+                        <p id="robotStatusHome">
+
+                            Offline
+
+                        </p>
+
+                    </div>
+
+                </div>
+
+            </section>
+
+            <section id="statusPage" class="page">
+
+                <h1>Robot Status</h1>
+
+            </section>
+
+            <section id="livePage" class="page">
+
+    <h1>Live Camera</h1>
+
+    <div class="camera-panel">
+
+        <div class="camera-header">
+
+            📷 Live Camera
+
+        </div>
+
+        {% if camera_url %}
+<iframe
+    id="liveCameraFeed" src="{{ camera_url }}" title="Configured camera" allowfullscreen></iframe>
+{% else %}
+<p class="empty-route">Camera offline</p>
+{% endif %}
+
+    </div>
+
+</section>
+
+        <section id="routePage" class="page">
+
+    <div id="routeManagerView">
+
+        <div class="route-header">
+
+            <h1>Routes</h1>
+
+            <button id="newRouteBtn">
+                + New Route
+            </button>
+
+        </div>
+
+        <div id="routeList" class="route-list">
+
+            <p class="empty-route">
+
+                No routes available.
+
+            </p>
+
+        </div>
+
+    </div>
+
+    <div id="recordingView" class="hidden">
+
+        <div class="route-header">
+
+            <h1 id="recordingTitle">
+
+                Recording
+
+            </h1>
+
+        </div>
+
+        <div class="recording-layout">
+
+            <div class="camera-panel">
+
+                <div class="camera-header">
+
+    📷 Live Camera
+
+</div>
+
+{% if camera_url %}
+<iframe
+    id="recordingCameraFeed" src="{{ camera_url }}" title="Configured camera" allowfullscreen></iframe>
+{% else %}
+<p class="empty-route">Camera offline</p>
+{% endif %}
+
+            </div>
+
+            <div class="telemetry-grid">
+
+                <div class="card">
+                    <h3>🔴 Status</h3>
+                    <p id="recordingStatus">Draft session</p>
+                </div>
+
+                <div class="card">
+                    <h3>⏱ Timer</h3>
+                    <p id="recordingTimer">00:00</p>
+                </div>
+
+                <div class="card">
+                    <h3>🔋 Battery</h3>
+                    <p id="recordingBattery">--%</p>
+                </div>
+
+                <div class="card">
+                    <h3>📶 Wi-Fi</h3>
+                    <p id="recordingWifi">Offline</p>
+                </div>
+
+                <div class="card">
+                    <h3>📡 MQTT</h3>
+                    <p id="recordingMqtt">Disconnected</p>
+                </div>
+
+                <div class="card">
+                    <h3>🤖 ESP32</h3>
+                    <p id="recordingEsp32">Disconnected</p>
+                </div>
+
+                <div class="card">
+                    <h3>📷 Camera</h3>
+                    <p id="recordingCamera">{{ "Configured" if camera_url else "Offline" }}</p>
+                </div>
+
+                <div class="card">
+                    <h3>📍 Waypoints</h3>
+                    <p id="recordingWaypoints">0</p>
+                </div>
+
+                <div class="card">
+                    <h3>⚡ Speed</h3>
+                    <p id="recordingSpeed">--</p>
+                </div>
+
+                <div class="card">
+                    <h3>🧭 Heading</h3>
+                    <p id="recordingHeading">--</p>
+                </div>
+
+                <div class="card">
+                    <h3>🚧 Obstacles</h3>
+                    <p id="recordingObstacles">—</p>
+                </div>
+
+            </div>
+
+        </div>
+
+        <div class="recording-controls">
+
+            <button id="stopRecordingBtn">
+
+                Stop Recording
+
+            </button>
+
+            <button id="emergencyStopBtn" disabled title="Hardware offline">
+
+                Emergency Stop
+
+            </button>
+
+        </div>
+
+    </div>
+
+</section>
+<div id="routeModal" class="modal hidden">
+
+    <div class="modal-content">
+
+        <h2>Create New Route</h2>
+
+        <label>
+
+            Route Name
+
+        </label>
+
+        <input
+            type="text"
+            id="routeName"
+            placeholder="Enter route name">
+
+        <div class="modal-buttons">
+
+            <button id="startRecordingBtn">
+
+                Start Recording
+
+            </button>
+
+            <button id="cancelRouteBtn">
+
+                Cancel
+
+            </button>
+
+        </div>
+
+    </div>
+
+</div>
+
+            <section id="missionPage" class="page">
+
+                <h1>Mission Queue</h1>
+
+            </section>
+            <section id="eventPage" class="page">
+
+    <div class="route-header">
+
+        <h1>Event Log</h1>
+
+    </div>
+
+    <div id="eventList" class="route-list">
+
+        <p class="empty-route">
+
+            No events recorded.
+
+        </p>
+
+    </div>
+
+</section>
+
+        </main>
+
+    </div>
+    
+
+    <script src="{{ url_for('static', filename='js/navigation.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/utils.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/api.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/route.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/events.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/replay.js') }}"></script>
+    <script src="{{ url_for('static', filename='js/app.js') }}"></script>
+    
+
+</body>
+
+</html>
